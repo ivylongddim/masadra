@@ -27,3 +27,10 @@ Serve `dist/` with any static web server. Relative links support both a project 
 - dist/: static output; regenerated in CI.
 
 Complete lyrics and unconfirmed streaming links are intentionally not published; update after verification. Personal originals and unreleased audio are not included.
+
+## Analytics and search / AI discovery
+- GA4 uses the personal portfolio source default `G-WRZT1W5JNW`, once per page; standard page views and project-specific music events. Custom events omit query strings and user-entered values. No ad personalization signals are requested.
+- Canonical URLs, social metadata, schema.org identity graph and sitemap point to `https://masadra.shaochi.me/`. The canonical domain must resolve before public indexing is verified.
+- `robots.txt` permits public crawling; `llms.txt` provides a concise catalog and verified source links. These supplement crawlable HTML and do not guarantee indexing, AI citations or rich results.
+- FAQs and the analytics notice are visible on the homepage. The catalog remains the source of truth; keep release status and streaming links verified.
+- Once deployed, check Google Analytics Realtime by hostname and submit `https://masadra.shaochi.me/sitemap.xml` in the appropriate Search Console property. No changes to portfolio repository or DNS records.

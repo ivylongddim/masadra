@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node build.mjs
-      - run: node --check dist/app.js && node --check dist/nav.js
+      - run: node --check dist/app.js && node --check dist/nav.js && node --check dist/analytics.js
       - run: node scripts/validate.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
