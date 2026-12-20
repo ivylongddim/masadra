@@ -25,3 +25,37 @@ for(const page of pages){
   }
 }
 console.log('PASS: 13 pages, 11 covers, expanded essays, relative links');
+
+// Discovery and analytics must cover every generated page, including the homepage.
+const {origin,gaId,faq,albumPath,trackPath}=await import('../content/discovery.mjs');
+const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+const canonicals=new Set();
+for(const page of pages){
+ const html=fs.readFileSync(page,'utf8');
+ const expected=origin+path.relative(root,page).replace(/index\.html$/,'').split(path.sep).join('/');
+ const canonical=[...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
+ assert.equal(canonical.length,1,page);
+ assert.equal(canonical[0][1],expected,page);
+ canonicals.add(expected);
+ assert.ok(html.includes('<meta property="og:url" content="'+expected+'">'),page);
+ assert.ok(html.includes('name="twitter:card"'),page);
+ assert.equal(html.split('gtag/js?id='+gaId).length-1,1,page);
+ assert.equal(html.split('gtag("config","'+gaId+'"').length-1,1,page);
+ assert.equal((html.match(/src="[^"]*analytics\.js"/g)||[]).length,1,page);
+ const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(schema['@context'],'https://schema.org');
+ const pageNode=schema['@graph'].find(n=>n['@type']==='WebPage');
+ assert.equal(pageNode.url,expected);
+ assert.ok(schema['@graph'].some(n=>n['@id']===pageNode.mainEntity['@id']));
+ assert.ok(sitemap.includes('<loc>'+expected+'</loc>'));
+}
+assert.equal(canonicals.size,pages.length);
+assert.equal([...sitemap.matchAll(/<loc>/g)].length,pages.length);
+const robots=fs.readFileSync(path.join(root,'robots.txt'),'utf8');
+assert.ok(robots.includes('Allow: /')&&robots.includes(origin+'sitemap.xml'));
+const llms=fs.readFileSync(path.join(root,'llms.txt'),'utf8');
+for(const t of album.tracks)assert.ok(llms.includes(origin+albumPath(album)+trackPath(t)));
+const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
+for(const [q,a] of faq){assert.ok(home.includes(q));assert.ok(home.includes(a));}
+assert.ok(home.includes('id="privacy"'));
+console.log('PASS: shared GA4, 13 canonicals and schema graphs, sitemap, robots, llms.txt, FAQ and privacy notice');
