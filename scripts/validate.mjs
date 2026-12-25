@@ -59,3 +59,19 @@ const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
 for(const [q,a] of faq){assert.ok(home.includes(q));assert.ok(home.includes(a));}
 assert.ok(home.includes('id="privacy"'));
 console.log('PASS: shared GA4, 13 canonicals and schema graphs, sitemap, robots, llms.txt, FAQ and privacy notice');
+
+// Each confirmed single must have consistent links, release date and discovery data.
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+for(const t of album.tracks.filter(t=>t.releaseDate)){
+ const page=fs.readFileSync(path.join(root,albumPath(album),trackPath(t),'index.html'),'utf8');
+ for(const link of [t.spotify,t.hyperfollow]){
+  assert.ok(link&&page.includes(link)&&app.includes(link),'Missing release link: '+t.title);
+  assert.ok(llms.includes(link.split('?')[0]),'Missing discovery link: '+t.title);
+ }
+ assert.ok(page.includes('已正式發行 · '+t.releaseDate));
+ assert.ok(llms.includes('已發行：'+t.releaseDate));
+ const schema=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(schema['@graph'].find(n=>n['@type']==='MusicRecording').datePublished,t.releaseDate.replaceAll('.','-'));
+ assert.ok(faq.some(([,answer])=>answer.includes('《'+t.title+'》')));
+}
+console.log('PASS: confirmed single release dates, streaming links, homepage FAQ and AI catalog');
